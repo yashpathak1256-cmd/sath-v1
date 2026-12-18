@@ -1,0 +1,1209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Sath — Find your people. Do more together.</title>
+  <!-- Mobile theme color for PWA feel -->
+  <meta name="theme-color" content="#F4F6EE" />
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================
+       1. DESIGN TOKENS (Sage-green & Warm Cream)
+       ========================================= */
+    :root {
+      --bg-cream: #F4F6EE;
+      --surface-white: #FFFFFF;
+      --surface-subtle: #EDF1E6;
+      --sage-active: #D4EACD;
+      --sage-accent: #C6E8BC;
+      --sage-dark: #2C5E2E;
+      --text-primary: #1E231D;
+      --text-secondary: #5A6258;
+      --text-muted: #7C8479;
+      --border-light: #E2E7DA;
+      --danger: #B9382C;
+      --danger-bg: #FDECEA;
+      --radius-card: 18px;
+      --radius-pill: 999px;
+      --shadow-card: 0 2px 10px rgba(30, 35, 29, 0.04);
+      --shadow-nav: 0 -4px 16px rgba(30, 35, 29, 0.05);
+      --nav-height: 70px;
+    }
+
+    /* Reset & base typography */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #E7ECE0;
+      color: var(--text-primary);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    /* Mobile-first app shell (max 430px centered on desktop) */
+    .app-shell {
+      width: 100%;
+      max-width: 430px;
+      min-height: 100vh;
+      background-color: var(--bg-cream);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 40px rgba(30, 35, 29, 0.08);
+    }
+
+    /* =========================================
+       2. HEADER
+       ========================================= */
+    .app-header {
+      padding: 20px 20px 12px;
+      background-color: var(--bg-cream);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+
+    .app-title {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: var(--text-primary);
+    }
+
+    /* Clean circular '+' button in header */
+    .btn-header-create {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border-light);
+      background-color: var(--surface-white);
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: var(--shadow-card);
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+
+    .btn-header-create:hover {
+      background-color: var(--sage-active);
+    }
+
+    .btn-header-create:active {
+      transform: scale(0.93);
+    }
+
+    .app-tagline {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    /* =========================================
+       3. SEARCH & CATEGORY FILTER PILLS
+       ========================================= */
+    .controls-section {
+      padding: 8px 20px 12px;
+    }
+
+    .search-box {
+      position: relative;
+      margin-bottom: 14px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 13px 16px 13px 44px;
+      border-radius: 16px;
+      border: 1px solid var(--border-light);
+      background-color: var(--surface-white);
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text-primary);
+      box-shadow: var(--shadow-card);
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .search-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .search-input:focus {
+      border-color: var(--sage-dark);
+    }
+
+    /* Horizontal scrollable filter pills */
+    .category-pills {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none; /* Firefox */
+    }
+
+    .category-pills::-webkit-scrollbar {
+      display: none; /* Chrome/Safari */
+    }
+
+    .pill-btn {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-light);
+      background-color: var(--surface-white);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .pill-btn.active {
+      background-color: var(--sage-active);
+      border-color: #B6D8AC;
+      color: var(--sage-dark);
+    }
+
+    /* =========================================
+       4. ACTIVITY FEED & CARDS
+       ========================================= */
+    .feed-container {
+      flex: 1;
+      padding: 4px 20px calc(var(--nav-height) + 28px);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .activity-card {
+      background-color: var(--surface-white);
+      border-radius: var(--radius-card);
+      padding: 16px;
+      box-shadow: var(--shadow-card);
+      border: 1px solid rgba(226, 231, 218, 0.8);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: transform 0.15s ease;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .icon-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background-color: var(--sage-active);
+      color: var(--sage-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .card-title-wrap {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .card-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.25;
+      word-break: break-word;
+    }
+
+    .btn-delete {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 6px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .btn-delete:hover {
+      background-color: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    .card-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+    }
+
+    .meta-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .meta-row svg {
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 6px;
+      border-top: 1px solid #F0F3EB;
+    }
+
+    .footer-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .category-tag {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background-color: var(--surface-subtle);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-light);
+    }
+
+    .spot-counter {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .footer-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* 1-tap WhatsApp share icon button */
+    .btn-share {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--border-light);
+      background-color: var(--surface-white);
+      color: var(--sage-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .btn-share:hover {
+      background-color: var(--sage-active);
+    }
+
+    /* Join / Joined / Full action button */
+    .btn-join {
+      padding: 8px 16px;
+      border-radius: 12px;
+      border: none;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      background-color: var(--sage-accent);
+      color: var(--text-primary);
+    }
+
+    .btn-join:hover {
+      filter: brightness(0.95);
+    }
+
+    .btn-join.joined {
+      background-color: var(--sage-dark);
+      color: #FFFFFF;
+    }
+
+    .btn-join.full {
+      background-color: #E7ECE0;
+      color: var(--text-muted);
+      cursor: not-allowed;
+    }
+
+    /* Empty state */
+    .empty-state {
+      text-align: center;
+      padding: 48px 24px;
+      background-color: var(--surface-white);
+      border-radius: var(--radius-card);
+      border: 1px dashed var(--border-light);
+      color: var(--text-secondary);
+    }
+
+    .empty-state h3 {
+      font-size: 16px;
+      color: var(--text-primary);
+      margin-bottom: 6px;
+    }
+
+    .empty-state p {
+      font-size: 13.5px;
+      line-height: 1.5;
+    }
+
+    /* =========================================
+       5. BOTTOM NAVIGATION BAR
+       ========================================= */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 430px;
+      height: var(--nav-height);
+      background-color: var(--surface-white);
+      border-top: 1px solid var(--border-light);
+      box-shadow: var(--shadow-nav);
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      z-index: 30;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    .nav-item {
+      flex: 1;
+      height: 100%;
+      background: transparent;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .nav-icon-pill {
+      width: 52px;
+      height: 30px;
+      border-radius: var(--radius-pill);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .nav-item.active {
+      color: var(--text-primary);
+    }
+
+    .nav-item.active .nav-icon-pill {
+      background-color: var(--sage-active);
+      color: var(--sage-dark);
+    }
+
+    /* =========================================
+       6. CREATE ACTIVITY BOTTOM-SHEET MODAL
+       ========================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(30, 35, 29, 0.45);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+      padding: 0;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 430px;
+      background-color: var(--bg-cream);
+      border-radius: 24px 24px 0 0;
+      padding: 20px 20px 28px;
+      max-height: 90vh;
+      overflow-y: auto;
+      animation: slideUp 0.22s ease-out;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .modal-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .btn-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      background-color: var(--surface-subtle);
+      color: var(--text-primary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border-light);
+      background-color: var(--surface-white);
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text-primary);
+      outline: none;
+    }
+
+    .form-control:focus {
+      border-color: var(--sage-dark);
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .btn-submit {
+      width: 100%;
+      padding: 14px;
+      margin-top: 6px;
+      border-radius: 16px;
+      border: none;
+      background-color: var(--sage-dark);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+
+    .btn-submit:active {
+      opacity: 0.9;
+    }
+
+    /* =========================================
+       7. TOAST NOTIFICATION
+       ========================================= */
+    .toast {
+      position: fixed;
+      bottom: calc(var(--nav-height) + 16px);
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background-color: var(--text-primary);
+      color: #FFFFFF;
+      padding: 11px 18px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 60;
+      white-space: nowrap;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- HEADER -->
+    <header class="app-header">
+      <div class="header-top">
+        <h1 class="app-title">Sath</h1>
+        <button class="btn-header-create" id="openCreateModalBtn" aria-label="Create Activity" title="Create Activity">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+        </button>
+      </div>
+      <p class="app-tagline">Find your people. Do more together.</p>
+    </header>
+
+    <!-- SEARCH & FILTER PILLS (shown on Discover) -->
+    <section class="controls-section" id="controlsSection">
+      <div class="search-box">
+        <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input
+          type="text"
+          class="search-input"
+          id="searchInput"
+          placeholder="Search activities or places"
+          autocomplete="off"
+        />
+      </div>
+
+      <div class="category-pills" id="categoryPills">
+        <!-- Pills are rendered dynamically by JavaScript -->
+      </div>
+    </section>
+
+    <!-- MAIN FEED -->
+    <main class="feed-container" id="feedContainer">
+      <!-- Activity cards are rendered dynamically by JavaScript -->
+    </main>
+
+    <!-- BOTTOM NAVIGATION -->
+    <nav class="bottom-nav" aria-label="Main navigation">
+      <button class="nav-item active" data-tab="discover">
+        <span class="nav-icon-pill">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
+          </svg>
+        </span>
+        <span>Discover</span>
+      </button>
+
+      <button class="nav-item" data-tab="created">
+        <span class="nav-icon-pill">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="4" ry="4"></rect>
+            <line x1="12" y1="8" x2="12" y2="16"></line>
+            <line x1="8" y1="12" x2="16" y2="12"></line>
+          </svg>
+        </span>
+        <span>Created</span>
+      </button>
+
+      <button class="nav-item" data-tab="joined">
+        <span class="nav-icon-pill">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+            <circle cx="9" cy="7" r="4"></circle>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+          </svg>
+        </span>
+        <span>Joined</span>
+      </button>
+    </nav>
+
+    <!-- CREATE ACTIVITY MODAL (Bottom Sheet) -->
+    <div class="modal-backdrop" id="createModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <h2 class="modal-title" id="modalTitle">Create an activity</h2>
+          <button class="btn-close" id="closeCreateModalBtn" aria-label="Close modal">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+
+        <form id="createForm">
+          <div class="form-group">
+            <label class="form-label" for="titleInput">Activity Title</label>
+            <input type="text" id="titleInput" class="form-control" placeholder="e.g., Evening Football" required maxlength="50" />
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="categoryInput">Category</label>
+              <select id="categoryInput" class="form-control" required>
+                <option value="Sports">Sports</option>
+                <option value="Study">Study</option>
+                <option value="Movies">Movies</option>
+                <option value="Walk / Hangout">Walk / Hangout</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="maxSpotsInput">Max Spots (2–30)</label>
+              <input type="number" id="maxSpotsInput" class="form-control" min="2" max="30" value="8" required />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="locationInput">Location</label>
+            <input type="text" id="locationInput" class="form-control" placeholder="e.g., College Ground or Hostel common room" required maxlength="60" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="timeInput">When?</label>
+            <input type="text" id="timeInput" class="form-control" placeholder="e.g., Tomorrow 6:00 PM" required maxlength="40" />
+          </div>
+
+          <button type="submit" class="btn-submit">Post Activity</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- TOAST MESSAGE -->
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <script>
+    /* =================================================================
+       SATH v1 — CLEAN STATE & LOCALSTORAGE ARCHITECTURE
+       Read this section to understand how the entire app works!
+       ================================================================= */
+
+    // Storage keys used in the browser's localStorage
+    const STORAGE_KEY_ACTIVITIES = 'sath_v1_activities';
+    const STORAGE_KEY_JOINED = 'sath_v1_joined_ids';
+
+    // Available filter categories
+    const CATEGORIES = ['All', 'Sports', 'Study', 'Movies', 'Walk / Hangout'];
+
+    // Default sample activities (shown only the first time you open the app)
+    const SEED_ACTIVITIES = [
+      {
+        id: 'seed-1',
+        title: 'Football',
+        category: 'Sports',
+        location: 'College Ground',
+        time: 'Tomorrow 6:00 PM',
+        spotsTaken: 1,
+        maxSpots: 8,
+        isCreatedByMe: false
+      },
+      {
+        id: 'seed-2',
+        title: 'Movie night',
+        category: 'Movies',
+        location: 'Hostel common room',
+        time: 'Today 9:00 PM',
+        spotsTaken: 3,
+        maxSpots: 8,
+        isCreatedByMe: false
+      },
+      {
+        id: 'seed-3',
+        title: 'Study group',
+        category: 'Study',
+        location: 'Library',
+        time: 'Tomorrow 4:00 PM',
+        spotsTaken: 2,
+        maxSpots: 6,
+        isCreatedByMe: false
+      },
+      {
+        id: 'seed-4',
+        title: 'Evening walk',
+        category: 'Walk / Hangout',
+        location: 'Lakha Banjara Lake',
+        time: 'Today 6:30 PM',
+        spotsTaken: 1,
+        maxSpots: 5,
+        isCreatedByMe: false
+      }
+    ];
+
+    // App State (single source of truth)
+    let state = {
+      activities: loadActivities(),
+      joinedIds: loadJoinedIds(),
+      activeTab: 'discover',       // 'discover' | 'created' | 'joined'
+      selectedCategory: 'All',     // filter pill
+      searchQuery: ''              // search box text
+    };
+
+    // DOM Element References
+    const feedContainer = document.getElementById('feedContainer');
+    const categoryPills = document.getElementById('categoryPills');
+    const controlsSection = document.getElementById('controlsSection');
+    const searchInput = document.getElementById('searchInput');
+    const navItems = document.querySelectorAll('.nav-item');
+    const createModal = document.getElementById('createModal');
+    const openCreateModalBtn = document.getElementById('openCreateModalBtn');
+    const closeCreateModalBtn = document.getElementById('closeCreateModalBtn');
+    const createForm = document.getElementById('createForm');
+    const toastEl = document.getElementById('toast');
+
+    /* =========================================
+       STORAGE HELPERS (Read/Write localStorage)
+       ========================================= */
+    function loadActivities() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY_ACTIVITIES);
+        if (saved) {
+          return JSON.parse(saved);
+        }
+      } catch (err) {
+        console.error('Could not load activities:', err);
+      }
+      // First load: seed with realistic campus activities
+      return [...SEED_ACTIVITIES];
+    }
+
+    function loadJoinedIds() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY_JOINED);
+        if (saved) {
+          return JSON.parse(saved);
+        }
+      } catch (err) {
+        console.error('Could not load joined IDs:', err);
+      }
+      return [];
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY_ACTIVITIES, JSON.stringify(state.activities));
+        localStorage.setItem(STORAGE_KEY_JOINED, JSON.stringify(state.joinedIds));
+      } catch (err) {
+        console.error('Could not save state:', err);
+      }
+    }
+
+    /* =========================================
+       CLEAN INLINE SVG ICONS BY CATEGORY
+       ========================================= */
+    function getCategoryIcon(category) {
+      switch (category) {
+        case 'Sports':
+          return `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg>`;
+        case 'Study':
+          return `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>`;
+        case 'Movies':
+          return `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="2.18" ry="2.18"></rect><line x1="7" y1="2" x2="7" y2="22"></line><line x1="17" y1="2" x2="17" y2="22"></line><line x1="2" y1="12" x2="22" y2="12"></line></svg>`;
+        case 'Walk / Hangout':
+        default:
+          return `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>`;
+      }
+    }
+
+    /* =========================================
+       UI HELPERS (Toast & Safe HTML escaping)
+       ========================================= */
+    let toastTimer = null;
+    function showToast(message) {
+      toastEl.textContent = message;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.remove('show');
+      }, 2400);
+    }
+
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    /* =========================================
+       RENDER FUNCTIONS
+       ========================================= */
+    function renderCategoryPills() {
+      categoryPills.innerHTML = CATEGORIES.map((cat) => {
+        const isActive = state.selectedCategory === cat;
+        const checkIcon = isActive
+          ? `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`
+          : '';
+        return `
+          <button class="pill-btn ${isActive ? 'active' : ''}" data-category="${cat}">
+            ${checkIcon}
+            <span>${cat}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function getFilteredActivities() {
+      let list = state.activities;
+
+      // Filter by active bottom tab
+      if (state.activeTab === 'created') {
+        list = list.filter((item) => item.isCreatedByMe);
+      } else if (state.activeTab === 'joined') {
+        list = list.filter((item) => state.joinedIds.includes(item.id));
+      } else {
+        // On Discover tab, apply category & search filters
+        if (state.selectedCategory !== 'All') {
+          list = list.filter((item) => item.category === state.selectedCategory);
+        }
+        const q = state.searchQuery.trim().toLowerCase();
+        if (q) {
+          list = list.filter(
+            (item) =>
+              item.title.toLowerCase().includes(q) ||
+              item.location.toLowerCase().includes(q) ||
+              item.category.toLowerCase().includes(q)
+          );
+        }
+      }
+
+      return list;
+    }
+
+    function renderFeed() {
+      // Show search/category controls only on the Discover tab
+      controlsSection.style.display = state.activeTab === 'discover' ? 'block' : 'none';
+
+      const items = getFilteredActivities();
+
+      if (items.length === 0) {
+        let heading = 'No activities found';
+        let subtext = 'Try a different filter or tap + to post your own!';
+        if (state.activeTab === 'created') {
+          heading = "You haven't created any yet";
+          subtext = 'Tap the + button at the top right to start a football game, movie night, or study group.';
+        } else if (state.activeTab === 'joined') {
+          heading = "You haven't joined any yet";
+          subtext = 'Browse Discover and tap Join on something happening near you.';
+        }
+
+        feedContainer.innerHTML = `
+          <div class="empty-state">
+            <h3>${heading}</h3>
+            <p>${subtext}</p>
+          </div>
+        `;
+        return;
+      }
+
+      feedContainer.innerHTML = items.map((item) => {
+        const isJoined = state.joinedIds.includes(item.id);
+        const isFull = item.spotsTaken >= item.maxSpots && !isJoined;
+
+        let buttonLabel = 'Join';
+        let buttonClass = 'btn-join';
+        let disabledAttr = '';
+
+        if (isJoined) {
+          buttonLabel = 'Joined';
+          buttonClass = 'btn-join joined';
+        } else if (isFull) {
+          buttonLabel = 'Full';
+          buttonClass = 'btn-join full';
+          disabledAttr = 'disabled';
+        }
+
+        // Show delete icon button only on items created by the user
+        const deleteBtn = item.isCreatedByMe
+          ? `<button class="btn-delete" data-action="delete" data-id="${item.id}" aria-label="Delete activity" title="Delete">
+               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                 <polyline points="3 6 5 6 21 6"></polyline>
+                 <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                 <path d="M10 11v6"></path>
+                 <path d="M14 11v6"></path>
+               </svg>
+             </button>`
+          : '';
+
+        return `
+          <article class="activity-card">
+            <div class="card-header">
+              <div class="icon-badge">
+                ${getCategoryIcon(item.category)}
+              </div>
+              <div class="card-title-wrap">
+                <h2 class="card-title">${escapeHTML(item.title)}</h2>
+              </div>
+              ${deleteBtn}
+            </div>
+
+            <div class="card-meta">
+              <div class="meta-row">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                  <circle cx="12" cy="10" r="3"></circle>
+                </svg>
+                <span>${escapeHTML(item.location)}</span>
+              </div>
+              <div class="meta-row">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+                <span>${escapeHTML(item.time)}</span>
+              </div>
+            </div>
+
+            <div class="card-footer">
+              <div class="footer-left">
+                <span class="category-tag">${escapeHTML(item.category)}</span>
+                <span class="spot-counter">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="9" cy="7" r="4"></circle>
+                  </svg>
+                  ${item.spotsTaken}/${item.maxSpots} spots
+                </span>
+              </div>
+
+              <div class="footer-actions">
+                <button class="btn-share" data-action="share" data-id="${item.id}" aria-label="Share to WhatsApp" title="Share to WhatsApp">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="18" cy="5" r="3"></circle>
+                    <circle cx="6" cy="12" r="3"></circle>
+                    <circle cx="18" cy="19" r="3"></circle>
+                    <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+                    <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+                  </svg>
+                </button>
+                <button class="${buttonClass}" data-action="join" data-id="${item.id}" ${disabledAttr}>
+                  ${buttonLabel}
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderApp() {
+      renderCategoryPills();
+      renderFeed();
+    }
+
+    /* =========================================
+       CORE ACTIONS (Join, Create, Delete, Share)
+       ========================================= */
+    function toggleJoin(activityId) {
+      const activity = state.activities.find((a) => a.id === activityId);
+      if (!activity) return;
+
+      const idx = state.joinedIds.indexOf(activityId);
+      if (idx > -1) {
+        // Leave activity
+        state.joinedIds.splice(idx, 1);
+        activity.spotsTaken = Math.max(0, activity.spotsTaken - 1);
+        showToast(`Left ${activity.title}`);
+      } else {
+        // Join activity if spots remain
+        if (activity.spotsTaken >= activity.maxSpots) {
+          showToast('Sorry, this activity is full.');
+          return;
+        }
+        state.joinedIds.push(activityId);
+        activity.spotsTaken += 1;
+        showToast(`Joined ${activity.title}!`);
+      }
+
+      saveState();
+      renderApp();
+    }
+
+    function deleteActivity(activityId) {
+      state.activities = state.activities.filter((a) => a.id !== activityId);
+      state.joinedIds = state.joinedIds.filter((id) => id !== activityId);
+      saveState();
+      renderApp();
+      showToast('Activity deleted');
+    }
+
+    function shareToWhatsApp(activityId) {
+      const activity = state.activities.find((a) => a.id === activityId);
+      if (!activity) return;
+
+      const shareText = `Anyone down for ${activity.title} on Sath?\nLocation: ${activity.location}\nTime: ${activity.time}\nSpots: ${activity.spotsTaken}/${activity.maxSpots}`;
+      const waUrl = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
+
+      // Try copying to clipboard using execCommand fallback (works cleanly in iframes/mobile)
+      try {
+        const tempInput = document.createElement('textarea');
+        tempInput.value = shareText;
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        document.execCommand('copy');
+        document.body.removeChild(tempInput);
+      } catch (err) {
+        // Ignore clipboard errors if WhatsApp opens directly
+      }
+
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
+      showToast('Share text ready for WhatsApp!');
+    }
+
+    /* =========================================
+       EVENT LISTENERS
+       ========================================= */
+
+    // Category filter pill clicks (event delegation)
+    categoryPills.addEventListener('click', (e) => {
+      const btn = e.target.closest('.pill-btn');
+      if (!btn) return;
+      state.selectedCategory = btn.dataset.category;
+      renderApp();
+    });
+
+    // Live search input
+    searchInput.addEventListener('input', (e) => {
+      state.searchQuery = e.target.value;
+      renderFeed();
+    });
+
+    // Bottom navigation tabs
+    navItems.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        navItems.forEach((item) => item.classList.remove('active'));
+        btn.classList.add('active');
+        state.activeTab = btn.dataset.tab;
+        renderFeed();
+      });
+    });
+
+    // Activity card buttons (Join, Share, Delete) via event delegation
+    feedContainer.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-action]');
+      if (!btn) return;
+      const { action, id } = btn.dataset;
+
+      if (action === 'join') toggleJoin(id);
+      if (action === 'delete') deleteActivity(id);
+      if (action === 'share') shareToWhatsApp(id);
+    });
+
+    // Open / close create modal
+    function openModal() {
+      createModal.classList.add('open');
+    }
+
+    function closeModal() {
+      createModal.classList.remove('open');
+    }
+
+    openCreateModalBtn.addEventListener('click', openModal);
+    closeCreateModalBtn.addEventListener('click', closeModal);
+    createModal.addEventListener('click', (e) => {
+      if (e.target === createModal) closeModal();
+    });
+
+    // Handle Create Activity form submission
+    createForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      const title = document.getElementById('titleInput').value.trim();
+      const category = document.getElementById('categoryInput').value;
+      const maxSpots = Math.min(30, Math.max(2, parseInt(document.getElementById('maxSpotsInput').value, 10) || 8));
+      const location = document.getElementById('locationInput').value.trim();
+      const time = document.getElementById('timeInput').value.trim();
+
+      if (!title || !location || !time) return;
+
+      const newActivity = {
+        id: 'act-' + Date.now(),
+        title,
+        category,
+        location,
+        time,
+        spotsTaken: 1, // Creator is auto-joined
+        maxSpots,
+        isCreatedByMe: true
+      };
+
+      // Add to top of feed and auto-join creator
+      state.activities.unshift(newActivity);
+      state.joinedIds.push(newActivity.id);
+
+      saveState();
+      createForm.reset();
+      closeModal();
+
+      // Switch to Discover view so the new card is visible right away
+      state.activeTab = 'discover';
+      state.selectedCategory = 'All';
+      navItems.forEach((item) => item.classList.toggle('active', item.dataset.tab === 'discover'));
+
+      renderApp();
+      showToast('Activity created! Ready to share.');
+    });
+
+    // Initial render when the page loads
+    renderApp();
+  </script>
+</body>
+</html>
