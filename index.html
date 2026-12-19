@@ -4,19 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Sath — Find your people. Do more together.</title>
-  <!-- Mobile theme color for PWA feel -->
   <meta name="theme-color" content="#F4F6EE" />
-  <!-- Google Font: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <!-- Supabase JS Client (CDN) -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <style>
-    /* =========================================
-       1. DESIGN TOKENS (Sage-green & Warm Cream)
-       ========================================= */
     :root {
       --bg-cream: #F4F6EE;
       --surface-white: #FFFFFF;
@@ -37,7 +31,6 @@
       --nav-height: 70px;
     }
 
-    /* Reset & base typography */
     * {
       box-sizing: border-box;
       margin: 0;
@@ -54,7 +47,6 @@
       min-height: 100vh;
     }
 
-    /* Mobile-first app shell (max 430px centered on desktop) */
     .app-shell {
       width: 100%;
       max-width: 430px;
@@ -66,9 +58,6 @@
       box-shadow: 0 0 40px rgba(30, 35, 29, 0.08);
     }
 
-    /* =========================================
-       2. HEADER
-       ========================================= */
     .app-header {
       padding: 20px 20px 12px;
       background-color: var(--bg-cream);
@@ -120,9 +109,6 @@
       color: var(--text-secondary);
     }
 
-    /* =========================================
-       3. SEARCH & CATEGORY FILTER PILLS
-       ========================================= */
     .controls-section {
       padding: 8px 20px 12px;
     }
@@ -198,9 +184,6 @@
       color: var(--sage-dark);
     }
 
-    /* =========================================
-       4. ACTIVITY FEED & CARDS
-       ========================================= */
     .feed-container {
       flex: 1;
       padding: 4px 20px calc(var(--nav-height) + 28px);
@@ -396,9 +379,6 @@
       line-height: 1.5;
     }
 
-    /* =========================================
-       5. BOTTOM NAVIGATION BAR
-       ========================================= */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -453,9 +433,6 @@
       color: var(--sage-dark);
     }
 
-    /* =========================================
-       6. CREATE ACTIVITY BOTTOM-SHEET MODAL
-       ========================================= */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -566,9 +543,6 @@
       opacity: 0.9;
     }
 
-    /* =========================================
-       7. TOAST NOTIFICATION
-       ========================================= */
     .toast {
       position: fixed;
       bottom: calc(var(--nav-height) + 16px);
@@ -596,11 +570,10 @@
 </head>
 <body>
   <div class="app-shell">
-    <!-- HEADER -->
     <header class="app-header">
       <div class="header-top">
         <h1 class="app-title">Sath</h1>
-        <button class="btn-header-create" id="openCreateModalBtn" aria-label="Create Activity" title="Create Activity">
+        <button type="button" class="btn-header-create" id="openCreateModalBtn" aria-label="Create Activity" title="Create Activity">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
             <line x1="12" y1="5" x2="12" y2="19"></line>
             <line x1="5" y1="12" x2="19" y2="12"></line>
@@ -610,7 +583,6 @@
       <p class="app-tagline">Find your people. Do more together.</p>
     </header>
 
-    <!-- SEARCH & FILTER PILLS (shown on Discover) -->
     <section class="controls-section" id="controlsSection">
       <div class="search-box">
         <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -629,12 +601,10 @@
       <div class="category-pills" id="categoryPills"></div>
     </section>
 
-    <!-- MAIN FEED -->
     <main class="feed-container" id="feedContainer"></main>
 
-    <!-- BOTTOM NAVIGATION -->
     <nav class="bottom-nav" aria-label="Main navigation">
-      <button class="nav-item active" data-tab="discover">
+      <button type="button" class="nav-item active" data-tab="discover">
         <span class="nav-icon-pill">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="10"></circle>
@@ -644,7 +614,7 @@
         <span>Discover</span>
       </button>
 
-      <button class="nav-item" data-tab="created">
+      <button type="button" class="nav-item" data-tab="created">
         <span class="nav-icon-pill">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <rect x="3" y="3" width="18" height="18" rx="4" ry="4"></rect>
@@ -655,7 +625,7 @@
         <span>Created</span>
       </button>
 
-      <button class="nav-item" data-tab="joined">
+      <button type="button" class="nav-item" data-tab="joined">
         <span class="nav-icon-pill">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
@@ -668,12 +638,11 @@
       </button>
     </nav>
 
-    <!-- CREATE ACTIVITY MODAL -->
     <div class="modal-backdrop" id="createModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
       <div class="modal-sheet">
         <div class="modal-header">
           <h2 class="modal-title" id="modalTitle">Create an activity</h2>
-          <button class="btn-close" id="closeCreateModalBtn" aria-label="Close modal">
+          <button type="button" class="btn-close" id="closeCreateModalBtn" aria-label="Close modal">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
               <line x1="18" y1="6" x2="6" y2="18"></line>
               <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -719,25 +688,25 @@
       </div>
     </div>
 
-    <!-- TOAST MESSAGE -->
     <div class="toast" id="toast"></div>
   </div>
 
   <script>
-    /* =================================================================
-       SATH v2 — OFFLINE-FIRST (localStorage cache + Supabase sync)
-       ================================================================= */
-
-    // 1. SUPABASE CONFIG — paste your Publishable key below!
     const SUPABASE_URL = 'https://kplnleacqkpipuhuepav.supabase.co';
-    const SUPABASE_KEY = 'const SUPABASE_KEY = 'sb_publishable_xqsU_1KxSBWqQJ3KZ5O8Qg_Msw7ahhU';';
-    const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    const SUPABASE_KEY = 'sb_publishable_xqsU_1KxSBWqQJ3KZ5O8Qg_Msw7ahhU';
 
-    // LocalStorage keys (used for instant offline cache + personal Created/Joined tracking)
+    let db = null;
+    try {
+      if (window.supabase && typeof window.supabase.createClient === 'function') {
+        db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+      }
+    } catch (err) {
+      console.warn('Supabase init skipped, running local-first:', err);
+    }
+
     const STORAGE_KEY_ACTIVITIES = 'sath_v2_activities';
     const STORAGE_KEY_JOINED = 'sath_v2_joined_ids';
     const STORAGE_KEY_CREATED = 'sath_v2_created_ids';
-
     const CATEGORIES = ['All', 'Sports', 'Study', 'Movies', 'Walk / Hangout'];
 
     const SEED_ACTIVITIES = [
@@ -763,7 +732,15 @@
       }
     ];
 
-    // App State
+    function loadFromStorage(key, fallback) {
+      try {
+        const saved = localStorage.getItem(key);
+        return saved ? JSON.parse(saved) : fallback;
+      } catch (err) {
+        return fallback;
+      }
+    }
+
     let state = {
       activities: loadFromStorage(STORAGE_KEY_ACTIVITIES, [...SEED_ACTIVITIES]),
       joinedIds: loadFromStorage(STORAGE_KEY_JOINED, []).map(String),
@@ -773,7 +750,6 @@
       searchQuery: ''
     };
 
-    // DOM Element References
     const feedContainer = document.getElementById('feedContainer');
     const categoryPills = document.getElementById('categoryPills');
     const controlsSection = document.getElementById('controlsSection');
@@ -785,30 +761,14 @@
     const createForm = document.getElementById('createForm');
     const toastEl = document.getElementById('toast');
 
-    /* =========================================
-       STORAGE HELPERS (Offline-first cache)
-       ========================================= */
-    function loadFromStorage(key, fallback) {
-      try {
-        const saved = localStorage.getItem(key);
-        return saved ? JSON.parse(saved) : fallback;
-      } catch (err) {
-        console.error('Storage read error:', err);
-        return fallback;
-      }
-    }
-
     function saveState() {
       try {
         localStorage.setItem(STORAGE_KEY_ACTIVITIES, JSON.stringify(state.activities));
         localStorage.setItem(STORAGE_KEY_JOINED, JSON.stringify(state.joinedIds));
         localStorage.setItem(STORAGE_KEY_CREATED, JSON.stringify(state.createdIds));
-      } catch (err) {
-        console.error('Storage save error:', err);
-      }
+      } catch (err) {}
     }
 
-    // Convert Supabase DB row -> UI object format
     function mapRowToActivity(row) {
       const idStr = String(row.id);
       return {
@@ -823,33 +783,24 @@
       };
     }
 
-    /* =========================================
-       SUPABASE BACKGROUND SYNC
-       ========================================= */
     async function syncActivitiesFromCloud() {
-      if (SUPABASE_KEY === 'sb_publishable_xqsU_1KxSBWqQJ3KZ5O8Qg_Msw7ahhU
-') return;
+      if (!db) return;
+      try {
+        const { data, error } = await db
+          .from('activities')
+          .select('*')
+          .order('created_at', { ascending: false });
 
-      const { data, error } = await db
-        .from('activities')
-        .select('*')
-        .order('created_at', { ascending: false });
+        if (error || !Array.isArray(data) || data.length === 0) return;
 
-      if (error) {
-        console.warn('Offline or Supabase fetch failed, using cached data:', error.message);
-        return;
-      }
-
-      if (data && data.length > 0) {
         state.activities = data.map(mapRowToActivity);
         saveState();
         renderApp();
+      } catch (err) {
+        console.warn('Cloud sync skipped:', err);
       }
     }
 
-    /* =========================================
-       INLINE SVG ICONS
-       ========================================= */
     function getCategoryIcon(category) {
       switch (category) {
         case 'Sports':
@@ -864,9 +815,6 @@
       }
     }
 
-    /* =========================================
-       UI HELPERS
-       ========================================= */
     let toastTimer = null;
     function showToast(message) {
       toastEl.textContent = message;
@@ -885,9 +833,6 @@
         .replace(/"/g, '&quot;');
     }
 
-    /* =========================================
-       RENDER FUNCTIONS
-       ========================================= */
     function renderCategoryPills() {
       categoryPills.innerHTML = CATEGORIES.map((cat) => {
         const isActive = state.selectedCategory === cat;
@@ -895,7 +840,7 @@
           ? `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`
           : '';
         return `
-          <button class="pill-btn ${isActive ? 'active' : ''}" data-category="${cat}">
+          <button type="button" class="pill-btn ${isActive ? 'active' : ''}" data-category="${cat}">
             ${checkIcon}
             <span>${cat}</span>
           </button>
@@ -907,7 +852,7 @@
       let list = state.activities;
 
       if (state.activeTab === 'created') {
-        list = list.filter((item) => item.isCreatedByMe);
+        list = list.filter((item) => item.isCreatedByMe || state.createdIds.includes(String(item.id)));
       } else if (state.activeTab === 'joined') {
         list = list.filter((item) => state.joinedIds.includes(String(item.id)));
       } else {
@@ -953,8 +898,10 @@
       }
 
       feedContainer.innerHTML = items.map((item) => {
-        const isJoined = state.joinedIds.includes(String(item.id));
+        const idStr = String(item.id);
+        const isJoined = state.joinedIds.includes(idStr);
         const isFull = item.spotsTaken >= item.maxSpots && !isJoined;
+        const canDelete = item.isCreatedByMe || state.createdIds.includes(idStr);
 
         let buttonLabel = 'Join';
         let buttonClass = 'btn-join';
@@ -969,8 +916,8 @@
           disabledAttr = 'disabled';
         }
 
-        const deleteBtn = item.isCreatedByMe
-          ? `<button class="btn-delete" data-action="delete" data-id="${item.id}" aria-label="Delete activity" title="Delete">
+        const deleteBtn = canDelete
+          ? `<button type="button" class="btn-delete" data-action="delete" data-id="${escapeHTML(idStr)}" aria-label="Delete activity" title="Delete">
                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                  <polyline points="3 6 5 6 21 6"></polyline>
                  <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
@@ -1022,7 +969,7 @@
               </div>
 
               <div class="footer-actions">
-                <button class="btn-share" data-action="share" data-id="${item.id}" aria-label="Share to WhatsApp" title="Share to WhatsApp">
+                <button type="button" class="btn-share" data-action="share" data-id="${escapeHTML(idStr)}" aria-label="Share to WhatsApp" title="Share to WhatsApp">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="18" cy="5" r="3"></circle>
                     <circle cx="6" cy="12" r="3"></circle>
@@ -1031,7 +978,7 @@
                     <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
                   </svg>
                 </button>
-                <button class="${buttonClass}" data-action="join" data-id="${item.id}" ${disabledAttr}>
+                <button type="button" class="${buttonClass}" data-action="join" data-id="${escapeHTML(idStr)}" ${disabledAttr}>
                   ${buttonLabel}
                 </button>
               </div>
@@ -1046,9 +993,6 @@
       renderFeed();
     }
 
-    /* =========================================
-       CORE ACTIONS (Local instant + Cloud sync)
-       ========================================= */
     async function toggleJoin(activityId) {
       const idStr = String(activityId);
       const activity = state.activities.find((a) => String(a.id) === idStr);
@@ -1072,13 +1016,13 @@
       saveState();
       renderApp();
 
-      // Sync updated spot count to Supabase (skip local-only seed items)
-      if (!idStr.startsWith('seed-') && !idStr.startsWith('act-') && SUPABASE_KEY !== 'PASTE_YOUR_PUBLISHABLE_KEY_HERE') {
-        const { error } = await db
-          .from('activities')
-          .update({ spots_taken: activity.spotsTaken })
-          .eq('id', idStr);
-        if (error) console.warn('Could not sync join count:', error.message);
+      if (db && !idStr.startsWith('seed-') && !idStr.startsWith('act-')) {
+        try {
+          await db
+            .from('activities')
+            .update({ spots_taken: activity.spotsTaken })
+            .eq('id', idStr);
+        } catch (err) {}
       }
     }
 
@@ -1091,12 +1035,13 @@
       renderApp();
       showToast('Activity deleted');
 
-      if (!idStr.startsWith('seed-') && !idStr.startsWith('act-') && SUPABASE_KEY !== 'PASTE_YOUR_PUBLISHABLE_KEY_HERE') {
-        const { error } = await db
-          .from('activities')
-          .delete()
-          .eq('id', idStr);
-        if (error) console.warn('Could not delete from cloud:', error.message);
+      if (db && !idStr.startsWith('seed-') && !idStr.startsWith('act-')) {
+        try {
+          await db
+            .from('activities')
+            .delete()
+            .eq('id', idStr);
+        } catch (err) {}
       }
     }
 
@@ -1120,9 +1065,6 @@
       showToast('Share text ready for WhatsApp!');
     }
 
-    /* =========================================
-       EVENT LISTENERS
-       ========================================= */
     categoryPills.addEventListener('click', (e) => {
       const btn = e.target.closest('.pill-btn');
       if (!btn) return;
@@ -1191,7 +1133,6 @@
         isCreatedByMe: true
       };
 
-      // Instant local render (offline-first!)
       state.activities.unshift(newActivity);
       state.createdIds.push(tempId);
       state.joinedIds.push(tempId);
@@ -1205,8 +1146,9 @@
       renderApp();
       showToast('Activity created!');
 
-      // Push to Supabase in the background
-      if (SUPABASE_KEY !== 'PASTE_YOUR_PUBLISHABLE_KEY_HERE') {
+      if (!db) return;
+
+      try {
         const { data, error } = await db
           .from('activities')
           .insert([{
@@ -1220,26 +1162,18 @@
           .select()
           .single();
 
-        if (error) {
-          console.warn('Saved locally (cloud sync failed):', error.message);
-          return;
-        }
+        if (error || !data) return;
 
-        // Swap temporary local ID with the real database ID
-        if (data) {
-          const realId = String(data.id);
-          newActivity.id = realId;
-          state.createdIds = state.createdIds.map((id) => (id === tempId ? realId : id));
-          state.joinedIds = state.joinedIds.map((id) => (id === tempId ? realId : id));
-          saveState();
-          renderApp();
-        }
-      }
+        const realId = String(data.id);
+        newActivity.id = realId;
+        state.createdIds = state.createdIds.map((id) => (id === tempId ? realId : id));
+        state.joinedIds = state.joinedIds.map((id) => (id === tempId ? realId : id));
+        saveState();
+        renderApp();
+      } catch (err) {}
     });
 
-    // 1. Instant offline-first render from localStorage
     renderApp();
-    // 2. Background sync with Supabase
     syncActivitiesFromCloud();
   </script>
 </body>
