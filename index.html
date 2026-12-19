@@ -10,6 +10,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Supabase JS Client (CDN) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <style>
     /* =========================================
@@ -89,7 +91,6 @@
       color: var(--text-primary);
     }
 
-    /* Clean circular '+' button in header */
     .btn-header-create {
       width: 42px;
       height: 42px;
@@ -162,17 +163,16 @@
       border-color: var(--sage-dark);
     }
 
-    /* Horizontal scrollable filter pills */
     .category-pills {
       display: flex;
       gap: 8px;
       overflow-x: auto;
       padding-bottom: 4px;
-      scrollbar-width: none; /* Firefox */
+      scrollbar-width: none;
     }
 
     .category-pills::-webkit-scrollbar {
-      display: none; /* Chrome/Safari */
+      display: none;
     }
 
     .pill-btn {
@@ -330,7 +330,6 @@
       gap: 8px;
     }
 
-    /* 1-tap WhatsApp share icon button */
     .btn-share {
       width: 34px;
       height: 34px;
@@ -349,7 +348,6 @@
       background-color: var(--sage-active);
     }
 
-    /* Join / Joined / Full action button */
     .btn-join {
       padding: 8px 16px;
       border-radius: 12px;
@@ -378,7 +376,6 @@
       cursor: not-allowed;
     }
 
-    /* Empty state */
     .empty-state {
       text-align: center;
       padding: 48px 24px;
@@ -629,15 +626,11 @@
         />
       </div>
 
-      <div class="category-pills" id="categoryPills">
-        <!-- Pills are rendered dynamically by JavaScript -->
-      </div>
+      <div class="category-pills" id="categoryPills"></div>
     </section>
 
     <!-- MAIN FEED -->
-    <main class="feed-container" id="feedContainer">
-      <!-- Activity cards are rendered dynamically by JavaScript -->
-    </main>
+    <main class="feed-container" id="feedContainer"></main>
 
     <!-- BOTTOM NAVIGATION -->
     <nav class="bottom-nav" aria-label="Main navigation">
@@ -675,7 +668,7 @@
       </button>
     </nav>
 
-    <!-- CREATE ACTIVITY MODAL (Bottom Sheet) -->
+    <!-- CREATE ACTIVITY MODAL -->
     <div class="modal-backdrop" id="createModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
       <div class="modal-sheet">
         <div class="modal-header">
@@ -732,18 +725,21 @@
 
   <script>
     /* =================================================================
-       SATH v1 — CLEAN STATE & LOCALSTORAGE ARCHITECTURE
-       Read this section to understand how the entire app works!
+       SATH v2 — OFFLINE-FIRST (localStorage cache + Supabase sync)
        ================================================================= */
 
-    // Storage keys used in the browser's localStorage
-    const STORAGE_KEY_ACTIVITIES = 'sath_v1_activities';
-    const STORAGE_KEY_JOINED = 'sath_v1_joined_ids';
+    // 1. SUPABASE CONFIG — paste your Publishable key below!
+    const SUPABASE_URL = 'https://kplnleacqkpipuhuepav.supabase.co';
+    const SUPABASE_KEY = 'const SUPABASE_KEY = 'sb_publishable_xqsU_1KxSBWqQJ3KZ5O8Qg_Msw7ahhU';';
+    const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    // Available filter categories
+    // LocalStorage keys (used for instant offline cache + personal Created/Joined tracking)
+    const STORAGE_KEY_ACTIVITIES = 'sath_v2_activities';
+    const STORAGE_KEY_JOINED = 'sath_v2_joined_ids';
+    const STORAGE_KEY_CREATED = 'sath_v2_created_ids';
+
     const CATEGORIES = ['All', 'Sports', 'Study', 'Movies', 'Walk / Hangout'];
 
-    // Default sample activities (shown only the first time you open the app)
     const SEED_ACTIVITIES = [
       {
         id: 'seed-1',
@@ -764,36 +760,17 @@
         spotsTaken: 3,
         maxSpots: 8,
         isCreatedByMe: false
-      },
-      {
-        id: 'seed-3',
-        title: 'Study group',
-        category: 'Study',
-        location: 'Library',
-        time: 'Tomorrow 4:00 PM',
-        spotsTaken: 2,
-        maxSpots: 6,
-        isCreatedByMe: false
-      },
-      {
-        id: 'seed-4',
-        title: 'Evening walk',
-        category: 'Walk / Hangout',
-        location: 'Lakha Banjara Lake',
-        time: 'Today 6:30 PM',
-        spotsTaken: 1,
-        maxSpots: 5,
-        isCreatedByMe: false
       }
     ];
 
-    // App State (single source of truth)
+    // App State
     let state = {
-      activities: loadActivities(),
-      joinedIds: loadJoinedIds(),
-      activeTab: 'discover',       // 'discover' | 'created' | 'joined'
-      selectedCategory: 'All',     // filter pill
-      searchQuery: ''              // search box text
+      activities: loadFromStorage(STORAGE_KEY_ACTIVITIES, [...SEED_ACTIVITIES]),
+      joinedIds: loadFromStorage(STORAGE_KEY_JOINED, []).map(String),
+      createdIds: loadFromStorage(STORAGE_KEY_CREATED, []).map(String),
+      activeTab: 'discover',
+      selectedCategory: 'All',
+      searchQuery: ''
     };
 
     // DOM Element References
@@ -809,44 +786,69 @@
     const toastEl = document.getElementById('toast');
 
     /* =========================================
-       STORAGE HELPERS (Read/Write localStorage)
+       STORAGE HELPERS (Offline-first cache)
        ========================================= */
-    function loadActivities() {
+    function loadFromStorage(key, fallback) {
       try {
-        const saved = localStorage.getItem(STORAGE_KEY_ACTIVITIES);
-        if (saved) {
-          return JSON.parse(saved);
-        }
+        const saved = localStorage.getItem(key);
+        return saved ? JSON.parse(saved) : fallback;
       } catch (err) {
-        console.error('Could not load activities:', err);
+        console.error('Storage read error:', err);
+        return fallback;
       }
-      // First load: seed with realistic campus activities
-      return [...SEED_ACTIVITIES];
-    }
-
-    function loadJoinedIds() {
-      try {
-        const saved = localStorage.getItem(STORAGE_KEY_JOINED);
-        if (saved) {
-          return JSON.parse(saved);
-        }
-      } catch (err) {
-        console.error('Could not load joined IDs:', err);
-      }
-      return [];
     }
 
     function saveState() {
       try {
         localStorage.setItem(STORAGE_KEY_ACTIVITIES, JSON.stringify(state.activities));
         localStorage.setItem(STORAGE_KEY_JOINED, JSON.stringify(state.joinedIds));
+        localStorage.setItem(STORAGE_KEY_CREATED, JSON.stringify(state.createdIds));
       } catch (err) {
-        console.error('Could not save state:', err);
+        console.error('Storage save error:', err);
+      }
+    }
+
+    // Convert Supabase DB row -> UI object format
+    function mapRowToActivity(row) {
+      const idStr = String(row.id);
+      return {
+        id: idStr,
+        title: row.title,
+        category: row.category,
+        location: row.location,
+        time: row.time_label,
+        spotsTaken: row.spots_taken ?? 1,
+        maxSpots: row.spots_total ?? 8,
+        isCreatedByMe: state.createdIds.includes(idStr)
+      };
+    }
+
+    /* =========================================
+       SUPABASE BACKGROUND SYNC
+       ========================================= */
+    async function syncActivitiesFromCloud() {
+      if (SUPABASE_KEY === 'sb_publishable_xqsU_1KxSBWqQJ3KZ5O8Qg_Msw7ahhU
+') return;
+
+      const { data, error } = await db
+        .from('activities')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      if (error) {
+        console.warn('Offline or Supabase fetch failed, using cached data:', error.message);
+        return;
+      }
+
+      if (data && data.length > 0) {
+        state.activities = data.map(mapRowToActivity);
+        saveState();
+        renderApp();
       }
     }
 
     /* =========================================
-       CLEAN INLINE SVG ICONS BY CATEGORY
+       INLINE SVG ICONS
        ========================================= */
     function getCategoryIcon(category) {
       switch (category) {
@@ -863,7 +865,7 @@
     }
 
     /* =========================================
-       UI HELPERS (Toast & Safe HTML escaping)
+       UI HELPERS
        ========================================= */
     let toastTimer = null;
     function showToast(message) {
@@ -904,13 +906,11 @@
     function getFilteredActivities() {
       let list = state.activities;
 
-      // Filter by active bottom tab
       if (state.activeTab === 'created') {
         list = list.filter((item) => item.isCreatedByMe);
       } else if (state.activeTab === 'joined') {
-        list = list.filter((item) => state.joinedIds.includes(item.id));
+        list = list.filter((item) => state.joinedIds.includes(String(item.id)));
       } else {
-        // On Discover tab, apply category & search filters
         if (state.selectedCategory !== 'All') {
           list = list.filter((item) => item.category === state.selectedCategory);
         }
@@ -929,9 +929,7 @@
     }
 
     function renderFeed() {
-      // Show search/category controls only on the Discover tab
       controlsSection.style.display = state.activeTab === 'discover' ? 'block' : 'none';
-
       const items = getFilteredActivities();
 
       if (items.length === 0) {
@@ -955,7 +953,7 @@
       }
 
       feedContainer.innerHTML = items.map((item) => {
-        const isJoined = state.joinedIds.includes(item.id);
+        const isJoined = state.joinedIds.includes(String(item.id));
         const isFull = item.spotsTaken >= item.maxSpots && !isJoined;
 
         let buttonLabel = 'Join';
@@ -971,7 +969,6 @@
           disabledAttr = 'disabled';
         }
 
-        // Show delete icon button only on items created by the user
         const deleteBtn = item.isCreatedByMe
           ? `<button class="btn-delete" data-action="delete" data-id="${item.id}" aria-label="Delete activity" title="Delete">
                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1050,49 +1047,66 @@
     }
 
     /* =========================================
-       CORE ACTIONS (Join, Create, Delete, Share)
+       CORE ACTIONS (Local instant + Cloud sync)
        ========================================= */
-    function toggleJoin(activityId) {
-      const activity = state.activities.find((a) => a.id === activityId);
+    async function toggleJoin(activityId) {
+      const idStr = String(activityId);
+      const activity = state.activities.find((a) => String(a.id) === idStr);
       if (!activity) return;
 
-      const idx = state.joinedIds.indexOf(activityId);
+      const idx = state.joinedIds.indexOf(idStr);
       if (idx > -1) {
-        // Leave activity
         state.joinedIds.splice(idx, 1);
         activity.spotsTaken = Math.max(0, activity.spotsTaken - 1);
         showToast(`Left ${activity.title}`);
       } else {
-        // Join activity if spots remain
         if (activity.spotsTaken >= activity.maxSpots) {
           showToast('Sorry, this activity is full.');
           return;
         }
-        state.joinedIds.push(activityId);
+        state.joinedIds.push(idStr);
         activity.spotsTaken += 1;
         showToast(`Joined ${activity.title}!`);
       }
 
       saveState();
       renderApp();
+
+      // Sync updated spot count to Supabase (skip local-only seed items)
+      if (!idStr.startsWith('seed-') && !idStr.startsWith('act-') && SUPABASE_KEY !== 'PASTE_YOUR_PUBLISHABLE_KEY_HERE') {
+        const { error } = await db
+          .from('activities')
+          .update({ spots_taken: activity.spotsTaken })
+          .eq('id', idStr);
+        if (error) console.warn('Could not sync join count:', error.message);
+      }
     }
 
-    function deleteActivity(activityId) {
-      state.activities = state.activities.filter((a) => a.id !== activityId);
-      state.joinedIds = state.joinedIds.filter((id) => id !== activityId);
+    async function deleteActivity(activityId) {
+      const idStr = String(activityId);
+      state.activities = state.activities.filter((a) => String(a.id) !== idStr);
+      state.joinedIds = state.joinedIds.filter((id) => id !== idStr);
+      state.createdIds = state.createdIds.filter((id) => id !== idStr);
       saveState();
       renderApp();
       showToast('Activity deleted');
+
+      if (!idStr.startsWith('seed-') && !idStr.startsWith('act-') && SUPABASE_KEY !== 'PASTE_YOUR_PUBLISHABLE_KEY_HERE') {
+        const { error } = await db
+          .from('activities')
+          .delete()
+          .eq('id', idStr);
+        if (error) console.warn('Could not delete from cloud:', error.message);
+      }
     }
 
     function shareToWhatsApp(activityId) {
-      const activity = state.activities.find((a) => a.id === activityId);
+      const activity = state.activities.find((a) => String(a.id) === String(activityId));
       if (!activity) return;
 
       const shareText = `Anyone down for ${activity.title} on Sath?\nLocation: ${activity.location}\nTime: ${activity.time}\nSpots: ${activity.spotsTaken}/${activity.maxSpots}`;
       const waUrl = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
 
-      // Try copying to clipboard using execCommand fallback (works cleanly in iframes/mobile)
       try {
         const tempInput = document.createElement('textarea');
         tempInput.value = shareText;
@@ -1100,9 +1114,7 @@
         tempInput.select();
         document.execCommand('copy');
         document.body.removeChild(tempInput);
-      } catch (err) {
-        // Ignore clipboard errors if WhatsApp opens directly
-      }
+      } catch (err) {}
 
       window.open(waUrl, '_blank', 'noopener,noreferrer');
       showToast('Share text ready for WhatsApp!');
@@ -1111,8 +1123,6 @@
     /* =========================================
        EVENT LISTENERS
        ========================================= */
-
-    // Category filter pill clicks (event delegation)
     categoryPills.addEventListener('click', (e) => {
       const btn = e.target.closest('.pill-btn');
       if (!btn) return;
@@ -1120,13 +1130,11 @@
       renderApp();
     });
 
-    // Live search input
     searchInput.addEventListener('input', (e) => {
       state.searchQuery = e.target.value;
       renderFeed();
     });
 
-    // Bottom navigation tabs
     navItems.forEach((btn) => {
       btn.addEventListener('click', () => {
         navItems.forEach((item) => item.classList.remove('active'));
@@ -1136,7 +1144,6 @@
       });
     });
 
-    // Activity card buttons (Join, Share, Delete) via event delegation
     feedContainer.addEventListener('click', (e) => {
       const btn = e.target.closest('[data-action]');
       if (!btn) return;
@@ -1147,7 +1154,6 @@
       if (action === 'share') shareToWhatsApp(id);
     });
 
-    // Open / close create modal
     function openModal() {
       createModal.classList.add('open');
     }
@@ -1162,8 +1168,7 @@
       if (e.target === createModal) closeModal();
     });
 
-    // Handle Create Activity form submission
-    createForm.addEventListener('submit', (e) => {
+    createForm.addEventListener('submit', async (e) => {
       e.preventDefault();
 
       const title = document.getElementById('titleInput').value.trim();
@@ -1174,36 +1179,68 @@
 
       if (!title || !location || !time) return;
 
+      const tempId = 'act-' + Date.now();
       const newActivity = {
-        id: 'act-' + Date.now(),
+        id: tempId,
         title,
         category,
         location,
         time,
-        spotsTaken: 1, // Creator is auto-joined
+        spotsTaken: 1,
         maxSpots,
         isCreatedByMe: true
       };
 
-      // Add to top of feed and auto-join creator
+      // Instant local render (offline-first!)
       state.activities.unshift(newActivity);
-      state.joinedIds.push(newActivity.id);
-
+      state.createdIds.push(tempId);
+      state.joinedIds.push(tempId);
       saveState();
+
       createForm.reset();
       closeModal();
-
-      // Switch to Discover view so the new card is visible right away
       state.activeTab = 'discover';
       state.selectedCategory = 'All';
       navItems.forEach((item) => item.classList.toggle('active', item.dataset.tab === 'discover'));
-
       renderApp();
-      showToast('Activity created! Ready to share.');
+      showToast('Activity created!');
+
+      // Push to Supabase in the background
+      if (SUPABASE_KEY !== 'PASTE_YOUR_PUBLISHABLE_KEY_HERE') {
+        const { data, error } = await db
+          .from('activities')
+          .insert([{
+            title,
+            category,
+            location,
+            time_label: time,
+            spots_taken: 1,
+            spots_total: maxSpots
+          }])
+          .select()
+          .single();
+
+        if (error) {
+          console.warn('Saved locally (cloud sync failed):', error.message);
+          return;
+        }
+
+        // Swap temporary local ID with the real database ID
+        if (data) {
+          const realId = String(data.id);
+          newActivity.id = realId;
+          state.createdIds = state.createdIds.map((id) => (id === tempId ? realId : id));
+          state.joinedIds = state.joinedIds.map((id) => (id === tempId ? realId : id));
+          saveState();
+          renderApp();
+        }
+      }
     });
 
-    // Initial render when the page loads
+    // 1. Instant offline-first render from localStorage
     renderApp();
+    // 2. Background sync with Supabase
+    syncActivitiesFromCloud();
   </script>
 </body>
 </html>
