@@ -301,6 +301,13 @@
       flex-shrink: 0;
     }
 
+    .attendee-list {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
     .card-footer {
       display: flex;
       align-items: center;
@@ -825,6 +832,7 @@
         time: 'Tomorrow 6:00 PM',
         spotsTaken: 1,
         maxSpots: 8,
+        attendees: [],
         isCreatedByMe: false
       },
       {
@@ -835,6 +843,7 @@
         time: 'Today 9:00 PM',
         spotsTaken: 3,
         maxSpots: 8,
+        attendees: [],
         isCreatedByMe: false
       }
     ];
@@ -903,6 +912,7 @@
         time: row.time_label,
         spotsTaken: row.spots_taken ?? 1,
         maxSpots: row.spots_total ?? 8,
+        attendees: [],
         isCreatedByMe: state.createdIds.includes(idStr)
       };
     }
@@ -910,14 +920,42 @@
     async function syncActivitiesFromCloud() {
       if (!db) return;
       try {
-        const { data, error } = await db
-          .from('activities')
-          .select('*')
-          .order('created_at', { ascending: false });
+        const [{ data: actData, error: actErr }, { data: partData, error: partErr }] = await Promise.all([
+          db.from('activities').select('*').order('created_at', { ascending: false }),
+          db.from('participants').select('activity_id, user_id, status, profiles(display_name)')
+        ]);
 
-        if (error || !Array.isArray(data) || data.length === 0) return;
+        if (actErr || !Array.isArray(actData) || actData.length === 0) return;
 
-        state.activities = data.map(mapRowToActivity);
+        const partsByActivity = {};
+        if (!partErr && Array.isArray(partData)) {
+          partData.forEach((p) => {
+            const key = String(p.activity_id);
+            if (!partsByActivity[key]) partsByActivity[key] = [];
+            partsByActivity[key].push({
+              userId: p.user_id,
+              name: p.profiles?.display_name || 'Someone',
+              status: p.status
+            });
+          });
+        }
+
+        state.activities = actData.map((row) => {
+          const base = mapRowToActivity(row);
+          const list = partsByActivity[base.id] || [];
+          base.attendees = list;
+          base.spotsTaken = list.length;
+          return base;
+        });
+
+        if (currentUser) {
+          state.joinedIds = state.activities
+            .filter((a) => (a.attendees || []).some((p) => p.userId === currentUser.id))
+            .map((a) => a.id);
+        } else {
+          state.joinedIds = [];
+        }
+
         saveState();
         renderApp();
       } catch (err) {
@@ -1051,6 +1089,11 @@
              </button>`
           : '';
 
+        const attendeeNames = (item.attendees || []).map((p) => escapeHTML(p.name)).join(', ');
+        const attendeeRow = attendeeNames
+          ? `<div class="attendee-list">Going: ${attendeeNames}</div>`
+          : '';
+
         return `
           <article class="activity-card">
             <div class="card-header">
@@ -1078,6 +1121,7 @@
                 </svg>
                 <span>${escapeHTML(item.time)}</span>
               </div>
+              ${attendeeRow}
             </div>
 
             <div class="card-footer">
@@ -1118,22 +1162,36 @@
     }
 
     async function toggleJoin(activityId) {
+      if (!currentUser) {
+        showToast('Sign in to join an activity');
+        openAuthModal('login');
+        return;
+      }
+
       const idStr = String(activityId);
       const activity = state.activities.find((a) => String(a.id) === idStr);
       if (!activity) return;
 
       const idx = state.joinedIds.indexOf(idStr);
-      if (idx > -1) {
+      const isLeaving = idx > -1;
+
+      if (!isLeaving && activity.spotsTaken >= activity.maxSpots) {
+        showToast('Sorry, this activity is full.');
+        return;
+      }
+
+      const myName = currentUser.user_metadata?.display_name || currentUser.email.split('@')[0];
+      if (!activity.attendees) activity.attendees = [];
+
+      if (isLeaving) {
         state.joinedIds.splice(idx, 1);
-        activity.spotsTaken = Math.max(0, activity.spotsTaken - 1);
+        activity.attendees = activity.attendees.filter((p) => p.userId !== currentUser.id);
+        activity.spotsTaken = activity.attendees.length;
         showToast(`Left ${activity.title}`);
       } else {
-        if (activity.spotsTaken >= activity.maxSpots) {
-          showToast('Sorry, this activity is full.');
-          return;
-        }
         state.joinedIds.push(idStr);
-        activity.spotsTaken += 1;
+        activity.attendees.push({ userId: currentUser.id, name: myName, status: 'joined' });
+        activity.spotsTaken = activity.attendees.length;
         showToast(`Joined ${activity.title}!`);
       }
 
@@ -1142,11 +1200,24 @@
 
       if (db && !idStr.startsWith('seed-') && !idStr.startsWith('act-')) {
         try {
-          await db
-            .from('activities')
-            .update({ spots_taken: activity.spotsTaken })
-            .eq('id', idStr);
-        } catch (err) {}
+          if (isLeaving) {
+            await db
+              .from('participants')
+              .delete()
+              .eq('activity_id', idStr)
+              .eq('user_id', currentUser.id);
+          } else {
+            await db
+              .from('participants')
+              .insert([{
+                activity_id: idStr,
+                user_id: currentUser.id,
+                status: 'joined'
+              }]);
+          }
+        } catch (err) {
+          console.warn('RSVP sync failed:', err);
+        }
       }
     }
 
@@ -1224,6 +1295,7 @@
         authHeaderBtn.classList.remove('logged-in');
         authHeaderBtn.title = 'Sign in or create account';
       }
+      syncActivitiesFromCloud();
     }
 
     categoryPills.addEventListener('click', (e) => {
@@ -1258,6 +1330,11 @@
     });
 
     function openModal() {
+      if (!currentUser) {
+        showToast('Sign in to create an activity');
+        openAuthModal('login');
+        return;
+      }
       createModal.classList.add('open');
     }
 
@@ -1335,6 +1412,12 @@
     createForm.addEventListener('submit', async (e) => {
       e.preventDefault();
 
+      if (!currentUser) {
+        showToast('Sign in to create an activity');
+        openAuthModal('login');
+        return;
+      }
+
       const title = document.getElementById('titleInput').value.trim();
       const category = document.getElementById('categoryInput').value;
       const maxSpots = Math.min(30, Math.max(2, parseInt(document.getElementById('maxSpotsInput').value, 10) || 8));
@@ -1343,6 +1426,7 @@
 
       if (!title || !location || !time) return;
 
+      const myName = currentUser.user_metadata?.display_name || currentUser.email.split('@')[0];
       const tempId = 'act-' + Date.now();
       const newActivity = {
         id: tempId,
@@ -1352,6 +1436,7 @@
         time,
         spotsTaken: 1,
         maxSpots,
+        attendees: [{ userId: currentUser.id, name: myName, status: 'joined' }],
         isCreatedByMe: true
       };
 
@@ -1392,12 +1477,21 @@
         state.joinedIds = state.joinedIds.map((id) => (id === tempId ? realId : id));
         saveState();
         renderApp();
-      } catch (err) {}
+
+        await db
+          .from('participants')
+          .insert([{
+            activity_id: realId,
+            user_id: currentUser.id,
+            status: 'joined'
+          }]);
+      } catch (err) {
+        console.warn('Create sync failed:', err);
+      }
     });
 
     renderApp();
     initAuth();
-    syncActivitiesFromCloud();
   </script>
 </body>
 </html>
