@@ -59,7 +59,7 @@
     }
 
     .app-header {
-      padding: 20px 20px 12px;
+      padding: 20px 20px 10px;
       background-color: var(--bg-cream);
       position: sticky;
       top: 0;
@@ -136,6 +136,38 @@
       font-size: 14px;
       font-weight: 500;
       color: var(--text-secondary);
+      margin-bottom: 10px;
+    }
+
+    .location-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      max-width: 100%;
+      padding: 7px 12px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-light);
+      background-color: var(--surface-white);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: var(--shadow-card);
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .location-pill.has-location {
+      background-color: var(--sage-active);
+      border-color: #B6D8AC;
+      color: var(--sage-dark);
+    }
+
+    .location-pill-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 260px;
     }
 
     .controls-section {
@@ -318,11 +350,23 @@
       display: flex;
       align-items: center;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
     .meta-row svg {
       color: var(--text-muted);
       flex-shrink: 0;
+    }
+
+    .distance-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background-color: var(--sage-active);
+      color: var(--sage-dark);
+      margin-left: auto;
+      white-space: nowrap;
     }
 
     .attendee-list {
@@ -603,6 +647,79 @@
       opacity: 0.9;
     }
 
+    .btn-submit:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-gps {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1.5px solid #B6D8AC;
+      background-color: var(--sage-active);
+      color: var(--sage-dark);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .btn-gps:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-clear-loc {
+      width: 100%;
+      padding: 11px;
+      margin-top: 8px;
+      border-radius: 14px;
+      border: 1px solid var(--border-light);
+      background-color: var(--surface-white);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .radius-pills {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .radius-pill {
+      padding: 9px 6px;
+      border-radius: 12px;
+      border: 1px solid var(--border-light);
+      background-color: var(--surface-white);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .radius-pill.active {
+      background-color: var(--sage-active);
+      border-color: #B6D8AC;
+      color: var(--sage-dark);
+    }
+
+    .loc-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 6px;
+      line-height: 1.4;
+    }
+
     .auth-mode-switch {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -680,6 +797,16 @@
         </div>
       </div>
       <p class="app-tagline">Find your people. Do more together.</p>
+      <button type="button" class="location-pill" id="locationPillBtn" aria-label="Set location">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+          <circle cx="12" cy="10" r="3"></circle>
+        </svg>
+        <span class="location-pill-text" id="locationPillText">All locations</span>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="6 9 12 15 18 9"></polyline>
+        </svg>
+      </button>
     </header>
 
     <section class="controls-section" id="controlsSection">
@@ -737,6 +864,7 @@
       </button>
     </nav>
 
+    <!-- Create / Edit Activity Modal -->
     <div class="modal-backdrop" id="createModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
       <div class="modal-sheet">
         <div class="modal-header">
@@ -773,8 +901,19 @@
           </div>
 
           <div class="form-group">
-            <label class="form-label" for="locationInput">Location</label>
-            <input type="text" id="locationInput" class="form-control" placeholder="e.g., College Ground or Hostel common room" required maxlength="60" />
+            <label class="form-label" for="locationInput">Spot / Landmark</label>
+            <input type="text" id="locationInput" class="form-control" placeholder="e.g., College Ground or Lakha Banjara Lake" required maxlength="60" />
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="areaInput">Area (optional)</label>
+              <input type="text" id="areaInput" class="form-control" placeholder="e.g., Civil Lines" maxlength="40" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="cityInput">City</label>
+              <input type="text" id="cityInput" class="form-control" placeholder="e.g., Sagar" maxlength="40" />
+            </div>
           </div>
 
           <div class="form-group">
@@ -787,6 +926,52 @@
       </div>
     </div>
 
+    <!-- Location Picker Modal (Blinkit-style) -->
+    <div class="modal-backdrop" id="locationModal" role="dialog" aria-modal="true" aria-labelledby="locationModalTitle">
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <h2 class="modal-title" id="locationModalTitle">Your area</h2>
+          <button type="button" class="btn-close" id="closeLocationModalBtn" aria-label="Close location modal">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+
+        <button type="button" class="btn-gps" id="useGpsBtn">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="7"></circle>
+            <line x1="12" y1="1" x2="12" y2="5"></line>
+            <line x1="12" y1="19" x2="12" y2="23"></line>
+            <line x1="1" y1="12" x2="5" y2="12"></line>
+            <line x1="19" y1="12" x2="23" y2="12"></line>
+          </svg>
+          <span id="useGpsBtnText">Use my current location</span>
+        </button>
+
+        <div class="form-group">
+          <label class="form-label" for="manualCityInput">Or type a city manually</label>
+          <input type="text" id="manualCityInput" class="form-control" placeholder="e.g., Sagar, Varanasi, Delhi" maxlength="40" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Distance radius (when GPS is active)</label>
+          <div class="radius-pills" id="radiusPills">
+            <button type="button" class="radius-pill" data-radius="5">5 km</button>
+            <button type="button" class="radius-pill" data-radius="10">10 km</button>
+            <button type="button" class="radius-pill" data-radius="25">25 km</button>
+            <button type="button" class="radius-pill" data-radius="0">All</button>
+          </div>
+          <p class="loc-hint" id="locStatusHint">Saved only on your device so you don't have to pick every time.</p>
+        </div>
+
+        <button type="button" class="btn-submit" id="saveLocationBtn">Apply Location</button>
+        <button type="button" class="btn-clear-loc" id="clearLocationBtn">Show all locations</button>
+      </div>
+    </div>
+
+    <!-- Auth Modal -->
     <div class="modal-backdrop" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
       <div class="modal-sheet">
         <div class="modal-header">
@@ -845,6 +1030,7 @@
     const STORAGE_KEY_ACTIVITIES = 'sath_v2_activities';
     const STORAGE_KEY_JOINED = 'sath_v2_joined_ids';
     const STORAGE_KEY_CREATED = 'sath_v2_created_ids';
+    const STORAGE_KEY_LOCATION = 'sath_v2_location';
     const CATEGORIES = ['All', 'Sports', 'Study', 'Movies', 'Walk / Hangout'];
 
     const SEED_ACTIVITIES = [
@@ -853,6 +1039,10 @@
         title: 'Football',
         category: 'Sports',
         location: 'College Ground',
+        area: '',
+        city: '',
+        lat: null,
+        lng: null,
         time: 'Tomorrow 6:00 PM',
         spotsTaken: 1,
         maxSpots: 8,
@@ -865,6 +1055,10 @@
         title: 'Movie night',
         category: 'Movies',
         location: 'Hostel common room',
+        area: '',
+        city: '',
+        lat: null,
+        lng: null,
         time: 'Today 9:00 PM',
         spotsTaken: 3,
         maxSpots: 8,
@@ -892,6 +1086,14 @@
       searchQuery: ''
     };
 
+    let userLocation = loadFromStorage(STORAGE_KEY_LOCATION, {
+      lat: null,
+      lng: null,
+      area: '',
+      city: '',
+      radiusKm: 10
+    });
+
     const feedContainer = document.getElementById('feedContainer');
     const categoryPills = document.getElementById('categoryPills');
     const controlsSection = document.getElementById('controlsSection');
@@ -903,9 +1105,22 @@
     const createForm = document.getElementById('createForm');
     const toastEl = document.getElementById('toast');
 
+    const locationPillBtn = document.getElementById('locationPillBtn');
+    const locationPillText = document.getElementById('locationPillText');
+    const locationModal = document.getElementById('locationModal');
+    const closeLocationModalBtn = document.getElementById('closeLocationModalBtn');
+    const useGpsBtn = document.getElementById('useGpsBtn');
+    const useGpsBtnText = document.getElementById('useGpsBtnText');
+    const manualCityInput = document.getElementById('manualCityInput');
+    const radiusPills = document.getElementById('radiusPills');
+    const locStatusHint = document.getElementById('locStatusHint');
+    const saveLocationBtn = document.getElementById('saveLocationBtn');
+    const clearLocationBtn = document.getElementById('clearLocationBtn');
+
     let currentUser = null;
     let authMode = 'login';
     let editingActivityId = null;
+    let pendingRadius = userLocation.radiusKm ?? 10;
 
     const authHeaderBtn = document.getElementById('authHeaderBtn');
     const authModal = document.getElementById('authModal');
@@ -929,6 +1144,79 @@
       } catch (err) {}
     }
 
+    function saveLocation() {
+      try {
+        localStorage.setItem(STORAGE_KEY_LOCATION, JSON.stringify(userLocation));
+      } catch (err) {}
+    }
+
+    function getDistanceKm(lat1, lng1, lat2, lng2) {
+      const R = 6371;
+      const dLat = ((lat2 - lat1) * Math.PI) / 180;
+      const dLng = ((lng2 - lng1) * Math.PI) / 180;
+      const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos((lat1 * Math.PI) / 180) *
+          Math.cos((lat2 * Math.PI) / 180) *
+          Math.sin(dLng / 2) *
+          Math.sin(dLng / 2);
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function formatDistance(km) {
+      if (km < 1) return `${Math.round(km * 1000)} m away`;
+      return `${km.toFixed(1)} km away`;
+    }
+
+    async function reverseGeocode(lat, lng) {
+      const res = await fetch(
+        `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json`
+      );
+      if (!res.ok) throw new Error('Could not look up area name');
+      const data = await res.json();
+      const addr = data.address || {};
+      const area = addr.suburb || addr.neighbourhood || addr.road || addr.village || '';
+      const city = addr.city || addr.town || addr.county || addr.state_district || '';
+      return { area, city };
+    }
+
+    function updateLocationPillUI() {
+      const hasGps = userLocation.lat !== null && userLocation.lng !== null;
+      const labelParts = [userLocation.area, userLocation.city].filter(Boolean);
+
+      if (labelParts.length > 0 || hasGps) {
+        const name = labelParts.length > 0 ? labelParts.join(', ') : 'Current location';
+        const radiusTag = hasGps && userLocation.radiusKm > 0 ? ` · ${userLocation.radiusKm} km` : '';
+        locationPillText.textContent = `${name}${radiusTag}`;
+        locationPillBtn.classList.add('has-location');
+      } else {
+        locationPillText.textContent = 'All locations';
+        locationPillBtn.classList.remove('has-location');
+      }
+    }
+
+    function renderRadiusPills() {
+      radiusPills.querySelectorAll('.radius-pill').forEach((btn) => {
+        const r = Number(btn.dataset.radius);
+        btn.classList.toggle('active', r === pendingRadius);
+      });
+    }
+
+    function openLocationModal() {
+      manualCityInput.value = userLocation.city || '';
+      pendingRadius = userLocation.radiusKm ?? 10;
+      renderRadiusPills();
+      locStatusHint.textContent =
+        userLocation.lat !== null
+          ? `GPS active${userLocation.area ? ` (${userLocation.area})` : ''}. Saved only on your device.`
+          : 'Saved only on your device so you don\'t have to pick every time.';
+      locationModal.classList.add('open');
+    }
+
+    function closeLocationModal() {
+      locationModal.classList.remove('open');
+    }
+
     function mapRowToActivity(row) {
       const idStr = String(row.id);
       const createdBy = row.created_by || null;
@@ -937,6 +1225,10 @@
         title: row.title,
         category: row.category,
         location: row.location,
+        area: row.area || '',
+        city: row.city || '',
+        lat: typeof row.lat === 'number' ? row.lat : null,
+        lng: typeof row.lng === 'number' ? row.lng : null,
         time: row.time_label,
         spotsTaken: row.spots_taken ?? 1,
         maxSpots: row.spots_total ?? 8,
@@ -1040,7 +1332,18 @@
     }
 
     function getFilteredActivities() {
-      let list = state.activities;
+      let list = state.activities.map((item) => {
+        let distanceKm = null;
+        if (
+          userLocation.lat !== null &&
+          userLocation.lng !== null &&
+          typeof item.lat === 'number' &&
+          typeof item.lng === 'number'
+        ) {
+          distanceKm = getDistanceKm(userLocation.lat, userLocation.lng, item.lat, item.lng);
+        }
+        return { ...item, distanceKm };
+      });
 
       if (state.activeTab === 'created') {
         list = list.filter((item) =>
@@ -1051,17 +1354,46 @@
       } else if (state.activeTab === 'joined') {
         list = list.filter((item) => state.joinedIds.includes(String(item.id)));
       } else {
+        // Location filtering on Discover tab
+        const filterCity = (userLocation.city || '').trim().toLowerCase();
+        const hasGps = userLocation.lat !== null && userLocation.lng !== null;
+
+        if (hasGps && userLocation.radiusKm > 0) {
+          list = list.filter((item) => {
+            if (item.distanceKm !== null) return item.distanceKm <= userLocation.radiusKm;
+            if (filterCity && item.city) return item.city.trim().toLowerCase() === filterCity;
+            return true;
+          });
+        } else if (filterCity) {
+          list = list.filter((item) => {
+            if (!item.city) return true;
+            return item.city.trim().toLowerCase() === filterCity;
+          });
+        }
+
         if (state.selectedCategory !== 'All') {
           list = list.filter((item) => item.category === state.selectedCategory);
         }
+
         const q = state.searchQuery.trim().toLowerCase();
         if (q) {
           list = list.filter(
             (item) =>
               item.title.toLowerCase().includes(q) ||
               item.location.toLowerCase().includes(q) ||
+              (item.area || '').toLowerCase().includes(q) ||
+              (item.city || '').toLowerCase().includes(q) ||
               item.category.toLowerCase().includes(q)
           );
+        }
+
+        if (hasGps) {
+          list.sort((a, b) => {
+            if (a.distanceKm !== null && b.distanceKm !== null) return a.distanceKm - b.distanceKm;
+            if (a.distanceKm !== null) return -1;
+            if (b.distanceKm !== null) return 1;
+            return 0;
+          });
         }
       }
 
@@ -1074,7 +1406,7 @@
 
       if (items.length === 0) {
         let heading = 'No activities found';
-        let subtext = 'Try a different filter or tap + to post your own!';
+        let subtext = 'Try increasing your distance radius, changing city, or tap + to post your own!';
         if (state.activeTab === 'created') {
           heading = "You haven't created any yet";
           subtext = 'Tap the + button at the top right to start a football game, movie night, or study group.';
@@ -1134,6 +1466,12 @@
              </div>`
           : '';
 
+        const locSuffix = [item.area, item.city].filter(Boolean).join(', ');
+        const fullLocationText = locSuffix ? `${item.location} · ${locSuffix}` : item.location;
+        const distanceBadge = item.distanceKm !== null
+          ? `<span class="distance-badge">${escapeHTML(formatDistance(item.distanceKm))}</span>`
+          : '';
+
         const attendeeNames = (item.attendees || []).map((p) => escapeHTML(p.name)).join(', ');
         const attendeeRow = attendeeNames
           ? `<div class="attendee-list">Going: ${attendeeNames}</div>`
@@ -1157,7 +1495,8 @@
                   <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
                   <circle cx="12" cy="10" r="3"></circle>
                 </svg>
-                <span>${escapeHTML(item.location)}</span>
+                <span>${escapeHTML(fullLocationText)}</span>
+                ${distanceBadge}
               </div>
               <div class="meta-row">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1202,6 +1541,7 @@
     }
 
     function renderApp() {
+      updateLocationPillUI();
       renderCategoryPills();
       renderFeed();
     }
@@ -1289,7 +1629,8 @@
       const activity = state.activities.find((a) => String(a.id) === String(activityId));
       if (!activity) return;
 
-      const shareText = `Anyone down for ${activity.title} on Sath?\nLocation: ${activity.location}\nTime: ${activity.time}\nSpots: ${activity.spotsTaken}/${activity.maxSpots}`;
+      const locParts = [activity.location, activity.area, activity.city].filter(Boolean).join(', ');
+      const shareText = `Anyone down for ${activity.title} on Sath?\nLocation: ${locParts}\nTime: ${activity.time}\nSpots: ${activity.spotsTaken}/${activity.maxSpots}`;
       const waUrl = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
 
       try {
@@ -1343,6 +1684,94 @@
       syncActivitiesFromCloud();
     }
 
+    // Location modal events
+    locationPillBtn.addEventListener('click', openLocationModal);
+    closeLocationModalBtn.addEventListener('click', closeLocationModal);
+    locationModal.addEventListener('click', (e) => {
+      if (e.target === locationModal) closeLocationModal();
+    });
+
+    radiusPills.addEventListener('click', (e) => {
+      const btn = e.target.closest('.radius-pill');
+      if (!btn) return;
+      pendingRadius = Number(btn.dataset.radius);
+      renderRadiusPills();
+    });
+
+    useGpsBtn.addEventListener('click', () => {
+      if (!navigator.geolocation) {
+        showToast('GPS not supported in this browser');
+        return;
+      }
+
+      useGpsBtn.disabled = true;
+      useGpsBtnText.textContent = 'Detecting location...';
+
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          const lat = pos.coords.latitude;
+          const lng = pos.coords.longitude;
+          let area = '';
+          let city = '';
+
+          try {
+            const geo = await reverseGeocode(lat, lng);
+            area = geo.area;
+            city = geo.city;
+          } catch (err) {
+            console.warn('Reverse geocode failed:', err);
+          }
+
+          userLocation = {
+            lat,
+            lng,
+            area,
+            city,
+            radiusKm: pendingRadius
+          };
+          saveLocation();
+          manualCityInput.value = city;
+          locStatusHint.textContent = `Detected: ${[area, city].filter(Boolean).join(', ') || 'GPS coordinates saved'}.`;
+          renderApp();
+          showToast(city ? `Location set to ${city}` : 'GPS location saved!');
+          useGpsBtn.disabled = false;
+          useGpsBtnText.textContent = 'Use my current location';
+        },
+        (err) => {
+          locStatusHint.textContent = 'Location permission denied. You can still type a city below.';
+          showToast('Could not access GPS');
+          useGpsBtn.disabled = false;
+          useGpsBtnText.textContent = 'Use my current location';
+        },
+        { enableHighAccuracy: false, timeout: 10000 }
+      );
+    });
+
+    saveLocationBtn.addEventListener('click', () => {
+      const typedCity = manualCityInput.value.trim();
+      const cityChanged = typedCity.toLowerCase() !== (userLocation.city || '').toLowerCase();
+
+      userLocation = {
+        lat: cityChanged ? null : userLocation.lat,
+        lng: cityChanged ? null : userLocation.lng,
+        area: cityChanged ? '' : userLocation.area,
+        city: typedCity,
+        radiusKm: pendingRadius
+      };
+      saveLocation();
+      closeLocationModal();
+      renderApp();
+      showToast(typedCity ? `Showing plans in ${typedCity}` : 'Location filter updated');
+    });
+
+    clearLocationBtn.addEventListener('click', () => {
+      userLocation = { lat: null, lng: null, area: '', city: '', radiusKm: 10 };
+      saveLocation();
+      closeLocationModal();
+      renderApp();
+      showToast('Showing all locations');
+    });
+
     categoryPills.addEventListener('click', (e) => {
       const btn = e.target.closest('.pill-btn');
       if (!btn) return;
@@ -1385,6 +1814,8 @@
       document.getElementById('modalTitle').textContent = 'Create an activity';
       createForm.querySelector('.btn-submit').textContent = 'Post Activity';
       createForm.reset();
+      document.getElementById('areaInput').value = userLocation.area || '';
+      document.getElementById('cityInput').value = userLocation.city || '';
       createModal.classList.add('open');
     }
 
@@ -1405,6 +1836,8 @@
       document.getElementById('categoryInput').value = activity.category;
       document.getElementById('maxSpotsInput').value = activity.maxSpots;
       document.getElementById('locationInput').value = activity.location;
+      document.getElementById('areaInput').value = activity.area || '';
+      document.getElementById('cityInput').value = activity.city || '';
       document.getElementById('timeInput').value = activity.time;
 
       createModal.classList.add('open');
@@ -1495,6 +1928,8 @@
       const category = document.getElementById('categoryInput').value;
       const maxSpots = Math.min(30, Math.max(2, parseInt(document.getElementById('maxSpotsInput').value, 10) || 8));
       const location = document.getElementById('locationInput').value.trim();
+      const area = document.getElementById('areaInput').value.trim();
+      const city = document.getElementById('cityInput').value.trim();
       const time = document.getElementById('timeInput').value.trim();
 
       if (!title || !location || !time) return;
@@ -1509,6 +1944,8 @@
         activity.category = category;
         activity.maxSpots = maxSpots;
         activity.location = location;
+        activity.area = area;
+        activity.city = city;
         activity.time = time;
 
         saveState();
@@ -1525,6 +1962,8 @@
                 title,
                 category,
                 location,
+                area: area || null,
+                city: city || null,
                 time_label: time,
                 spots_total: maxSpots
               })
@@ -1539,11 +1978,18 @@
       // CREATE MODE
       const myName = currentUser.user_metadata?.display_name || currentUser.email.split('@')[0];
       const tempId = 'act-' + Date.now();
+      const newLat = userLocation.lat;
+      const newLng = userLocation.lng;
+
       const newActivity = {
         id: tempId,
         title,
         category,
         location,
+        area,
+        city,
+        lat: newLat,
+        lng: newLng,
         time,
         spotsTaken: 1,
         maxSpots,
@@ -1574,6 +2020,10 @@
             title,
             category,
             location,
+            area: area || null,
+            city: city || null,
+            lat: newLat,
+            lng: newLng,
             time_label: time,
             spots_taken: 1,
             spots_total: maxSpots,
